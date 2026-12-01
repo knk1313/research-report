@@ -1,0 +1,31 @@
+/**
+ * plain-ui の tokens.css の形を真似た、テスト用の小さなファイル { }
+ */
+
+@import "@fontsource-variable/noto-sans-jp";
+@source "../dist";
+
+:root {
+  color-scheme: light;
+  --background: hsl(0 0% 96%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: hsl(0 0% 7%);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: hsl(0 0% 7%);
+}
+
+:root[data-accent="blue"],
+:root [data-accent="blue"] {
+}
+
+@theme inline {
+  --color-background: var(--background);
+}

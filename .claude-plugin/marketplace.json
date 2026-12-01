@@ -1,0 +1,14 @@
+{
+  "name": "research-report",
+  "owner": {
+    "name": "Yuta Kondo"
+  },
+  "description": "research-report スキルを Claude Code プラグインとして配布するマーケットプレイス",
+  "plugins": [
+    {
+      "name": "research-report",
+      "source": "./",
+      "description": "テーマや問いについて調べ、出典つきの日本語のレポート（HTML）にまとめるスキル。HTMLはスクリプトがplain-uiの部品で組む"
+    }
+  ]
+}

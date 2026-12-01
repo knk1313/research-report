@@ -1,0 +1,8 @@
+{
+  "name": "research-report",
+  "description": "テーマや問いについて調べ、出典つきの日本語のレポート（HTML）にまとめるスキル。HTMLはスクリプトがplain-uiの部品で組む",
+  "author": {
+    "name": "Yuta Kondo"
+  },
+  "repository": "https://github.com/knk1313/research-report"
+}
