@@ -7,7 +7,7 @@ description: あるテーマや問いについて、ウェブや資料を調べ�
 
 問いを1つ決めて調べ、読む人が判断に使える量だけを、出典つきでまとめる。レポートの価値は、調べた量ではなく、結論とその根拠をすぐに確かめられることにある。
 
-AIが書くのはMarkdownの原稿までにする。HTMLは `scripts/render.py` が、plain-ui（https://github.com/knk1313/plain-ui）の部品で組む。デザインの決まりや部品の作り方をレポートのたびに読みに行くと、トークンを使い、見た目も毎回ぶれるためである。
+AIが書くのはMarkdownの原稿までにする。HTMLは `scripts/render.mjs` が、plain-ui（https://github.com/knk1313/plain-ui）のReactの部品で組む。デザインの決まりや部品の作り方をレポートのたびに読みに行くと、トークンを使い、見た目も毎回ぶれるためである。
 
 ## 全体の流れ
 
@@ -69,15 +69,17 @@ docs-rulesスキル（https://github.com/knk1313/docs-rules）が入っていれ
 ## 6. HTMLにして公開する
 
 ```bash
-python3 <スキルのディレクトリ>/scripts/render.py <作業フォルダー>/report.md <作業フォルダー>/report.html
+node <スキルのディレクトリ>/scripts/render.mjs <作業フォルダー>/report.md <作業フォルダー>/report.html
 ```
 
-外部のファイルなしの1ファイルのHTMLができる。plain-uiの色の変数（ライトとダーク）と、部品のクラスがそのまま入っている。
+Node.js 18以上で動く。npmのパッケージを入れなくてよい（plain-uiとReactは、`render.mjs` に入っている）。外部のファイルなしの1ファイルのHTMLができ、plain-uiの色の変数（ライトとダーク）と、部品が使うクラスのCSSが入っている。
+
+Node.jsがなくて動かせないときは、HTMLを手で書かずに、その旨と `report.md` のパスを最後の報告に書く。
 
 - Artifactツールがある環境：`report.html` をArtifactとして公開し、リンクを示す。`icon` は `search` にする
 - それ以外：HTMLのファイルのパスを示す
 
-HTMLを手で直さない。直したいところは `report.md` を直して作り直す。見た目を変えたいときは、レポートではなく `scripts/components.py` を直す。
+HTMLを手で直さない。直したいところは `report.md` を直して作り直す。見た目を変えたいときは、レポートではなく、このリポジトリの `renderer/`（またはplain-ui）を直す。
 
 ## 最後の報告
 

@@ -6,6 +6,16 @@ updates:
     schedule:
       interval: weekly
 
+  # 原稿をHTMLにするスクリプトの依存パッケージ（plain-ui、React、Tailwindなど）。
+  # 版を上げたPRでは、CIの「生成したファイルが最新か」が落ちる。renderer/ で npm run build を実行し、差分をコミットする
+  - package-ecosystem: npm
+    directory: /renderer
+    schedule:
+      interval: weekly
+    groups:
+      renderer:
+        patterns: ["*"]
+
   # GitHub Actions のワークフローで使うアクション
   - package-ecosystem: github-actions
     directory: /

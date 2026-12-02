@@ -17,9 +17,10 @@
 | --- | --- | --- |
 | テスト | `python3 -m unittest discover -s tests` | リポジトリのルート |
 | スクリプトの構文 | `python3 -m py_compile skills/research-report/scripts/*.py` | リポジトリのルート |
+| 変換の型の検査、リント、テスト | `npm ci`の後に`npm run check:types`、`npm run lint`、`npm run build`、`npm test` | `renderer/` |
 | プラグインの検証 | `npm ci`の後に`node_modules/.bin/claude plugin validate ../..` | `ci/plugin-validate/` |
 
-依存のインストールとビルドはない。スクリプトはPythonの標準ライブラリーだけで書く。
+原稿の点検（`check_report.py`）は、Pythonの標準ライブラリーだけで書く。HTMLへの変換は、`renderer/`（TypeScriptとReact）で書き、`npm run build` で `skills/research-report/scripts/render.mjs` と `assets/report.css` を作る。この2つは生成したファイルなので、手で直さない。
 
 ## git操作
 
@@ -44,5 +45,5 @@
 - **PR**：`.github/pull_request_template.md`の見出し構成のまま全項目を埋める。
 - **コードのコメント・ドキュメント文字列**：日本語で書く。
 - **実在の調査を入れない**：テストの入力（`tests/fixtures/`）と、READMEやドキュメントの例は、架空の題材にする。実在のページの本文や、実際に作ったレポートはリポジトリに入れない。
-- **見た目はコードで決める**：レポートの見た目は`skills/research-report/scripts/components.py`と`assets/`で決める。plain-uiの部品を写した関数には、出典のファイルを書く。`assets/tokens.css`は`scripts/sync_plain_ui.py`で作り、手で直さない。
+- **見た目はコードで決める**：レポートの見た目は、`renderer/src/`でplain-uiの部品を置いて決める。部品の見た目を上書きしない（`className`には、plain-uiの部品の説明が許す配置や揃えだけを渡す）。部品にない要素のクラスは、`npm run lint`（plain-uiのリント）を通す。
 - **スキルの手順**：`skills/research-report/SKILL.md`の本文は500行以内に収め、細かい手順は`references/`に置く。

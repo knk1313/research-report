@@ -3,7 +3,7 @@
 あるテーマや問いについて調べ、出典つきの日本語のレポート（HTML）にまとめるClaude Codeのスキルです。[paper-analysis](https://github.com/knk1313/paper-analysis)を、論文1本に限らない調査に広げたものです。
 
 - AIは、調べてMarkdownの原稿を書くところまでを行います
-- HTMLは、スクリプト（`render.py`）が[plain-ui](https://github.com/knk1313/plain-ui)の部品で組みます。デザインの決まりをレポートのたびにAIが読みに行かないので、トークンを使わず、見た目もぶれません
+- HTMLは、スクリプト（`render.mjs`）が[plain-ui](https://github.com/knk1313/plain-ui)のReactの部品（npmの`@knk1313/plain-ui`）で組みます。デザインの決まりをレポートのたびにAIが読みに行かないので、トークンを使わず、見た目もぶれません
 - 結論を先に書き、本文は4000字を目安に絞ります。事実の文には出典の番号を付け、出典の一覧へリンクします
 - 原稿は、スクリプト（`check_report.py`）で点検します。節がそろっているか、出典の番号が一覧にあるか、引用が保存した出典の本文にあるかを調べます
 
@@ -36,7 +36,7 @@
 
 ```bash
 python3 skills/research-report/scripts/check_report.py report.md --texts sources/
-python3 skills/research-report/scripts/render.py report.md report.html
+node skills/research-report/scripts/render.mjs report.md report.html
 ```
 
 ## 原稿の書き方
@@ -56,19 +56,21 @@ python3 skills/research-report/scripts/render.py report.md report.html
 
 ## plain-uiとの同期
 
-色は、plain-uiの`tokens/tokens.css`から、`scripts/sync_plain_ui.py`で写します。
+`render.mjs`は、`renderer/`のコードを、plain-uiとReactごと1ファイルにまとめたものです。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくて済みます。plain-uiの版を上げるときは、`renderer/`で作り直します。
 
 ```bash
-git clone --depth 1 https://github.com/knk1313/plain-ui /tmp/plain-ui
-python3 skills/research-report/scripts/sync_plain_ui.py /tmp/plain-ui
+cd renderer
+npm install @knk1313/plain-ui@<版> --save-exact
+npm run build
 ```
 
-部品のクラスは、`scripts/components.py`の関数に、plain-uiの部品のファイルから写してあります。関数ごとに、写したもとのファイルを書いています。
+手順の詳しいことは[references/components.md](skills/research-report/references/components.md)にあります。
 
 ## 必要なもの
 
-- Python 3.9以上（スクリプトは標準ライブラリーだけで動きます）
-- 校正に使う場合：Node.js 18以上とdocs-rules
+- Python 3.9以上（原稿の点検。標準ライブラリーだけで動きます）
+- Node.js 18以上（HTMLへの変換）
+- 校正に使う場合：docs-rules
 
 ## 構成
 
@@ -76,12 +78,11 @@ python3 skills/research-report/scripts/sync_plain_ui.py /tmp/plain-ui
 | --- | --- |
 | `skills/research-report/SKILL.md` | 手順の本体 |
 | `skills/research-report/references/` | レポートの型、調べ方、部品の対応 |
-| `skills/research-report/scripts/render.py` | 原稿のMarkdownをHTMLにする |
-| `skills/research-report/scripts/components.py` | plain-uiの部品を写した、HTMLを描く関数 |
+| `skills/research-report/scripts/render.mjs` | 原稿のMarkdownをHTMLにする。`renderer/`から作ったファイル |
 | `skills/research-report/scripts/check_report.py` | 原稿を点検する |
-| `skills/research-report/scripts/sync_plain_ui.py` | plain-uiの色の変数を写す |
-| `skills/research-report/assets/` | HTMLのひな形、plain-uiの色の変数、使うクラスだけのCSS |
-| `tests/` | スクリプトのテスト。題材は架空のもの |
+| `skills/research-report/assets/` | HTMLのひな形と、`renderer/`から作ったCSS |
+| `renderer/` | `render.mjs`のもとのコード（TypeScriptとReact）、ビルド、テスト |
+| `tests/` | 原稿の点検のテストと、テストに使う架空の原稿 |
 | `docs/` | 見本のHTML |
 | `ci/plugin-validate/` | CIでプラグインの設定を検証するときに使うClaude Codeの版 |
 
@@ -89,6 +90,7 @@ python3 skills/research-report/scripts/sync_plain_ui.py /tmp/plain-ui
 
 ```bash
 python3 -m unittest discover -s tests
+cd renderer && npm ci && npm run check:types && npm run lint && npm run build && npm test
 ```
 
 ## ライセンス
