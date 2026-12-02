@@ -18,6 +18,7 @@
 | テスト | `python3 -m unittest discover -s tests` | リポジトリのルート |
 | スクリプトの構文 | `python3 -m py_compile skills/research-report/scripts/*.py` | リポジトリのルート |
 | 変換の型の検査、リント、テスト | `npm ci`の後に`npm run check:types`、`npm run lint`、`npm run build`、`npm test` | `renderer/` |
+| アプリに上げるzipを作って動かす | `scripts/build-zip.sh dist/research-report.zip` | リポジトリのルート |
 | プラグインの検証 | `npm ci`の後に`node_modules/.bin/claude plugin validate ../..` | `ci/plugin-validate/` |
 
 原稿の点検（`check_report.py`）は、Pythonの標準ライブラリーだけで書く。HTMLへの変換は、`renderer/`（TypeScriptとReact）で書き、`npm run build` で `skills/research-report/scripts/render.mjs` と `assets/report.css` を作る。この2つは生成したファイルなので、手で直さない。
@@ -47,3 +48,20 @@
 - **実在の調査を入れない**：テストの入力（`tests/fixtures/`）と、READMEやドキュメントの例は、架空の題材にする。実在のページの本文や、実際に作ったレポートはリポジトリに入れない。
 - **見た目はコードで決める**：レポートの見た目は、`renderer/src/`でplain-uiの部品を置いて決める。部品の見た目を上書きしない（`className`には、plain-uiの部品の説明が許す配置や揃えだけを渡す）。部品にない要素のクラスは、`npm run lint`（plain-uiのリント）を通す。
 - **スキルの手順**：`skills/research-report/SKILL.md`の本文は500行以内に収め、細かい手順は`references/`に置く。
+
+## リリース
+
+版の付け方は[README.md](README.md)の「バージョン管理」に従う。リリースは管理者が行い、次の手順で進める。
+
+1. `main`のCIが通っていることを確かめる
+2. 前のタグからの変更を`git log <前のタグ>..main --oneline`で確認し、上げる桁を決める。最初のリリースは`v0.1.0`にする
+3. `main`の先頭に`vX.Y.Z`のタグを付けてpushする
+
+   ```bash
+   git tag -a v0.1.0 -m "v0.1.0"
+   git push origin v0.1.0
+   ```
+
+4. GitHubのReleasesでタグからリリースを作り、変更点を書く。見出しは「追加」「変更」「修正」の三つにし、該当しない見出しは省く。本文はコミットの一覧ではなく、利用者に向けて「何が不便で、何を変えたか」を段落で書く
+5. 原稿の記法の削除や意味の変更を含むときは、リリースの冒頭にその旨と移行の方法を書く
+6. リリースを公開すると、スキルのzip（`research-report-vX.Y.Z.zip`）が自動でリリースに添付される。作るのは`.github/workflows/release-zip.yml`で、中身は`scripts/build-zip.sh`が作り、展開したスキルだけで動くかも確かめる。添付されたことを確かめる。既存のリリースに添付し直すときは、Actionsの画面からタグ名を渡して手で実行する

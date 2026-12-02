@@ -16,11 +16,21 @@
 /plugin install research-report@research-report
 ```
 
+このリポジトリは非公開なので、入れるには、このリポジトリを読めるGitHubの認証（`gh auth login`やgitの認証情報）が要ります。新しい版を使うときは、`/plugin marketplace update research-report`でマーケットプレイスを更新します。
+
 日本語の校正も行うときは、[docs-rules](https://github.com/knk1313/docs-rules)も入れてください。
 
 ### claude.aiなどのアプリ
 
-[Releases](https://github.com/knk1313/research-report/releases)から`research-report-vX.Y.Z.zip`を取得し、アプリのスキルの設定でアップロードします。zipは、リリースを公開したときにGitHub Actionsが作ります。
+[Releases](https://github.com/knk1313/research-report/releases)から`research-report-vX.Y.Z.zip`を取得し、アプリのスキルの設定でアップロードします。新しい版を使うときは、新しい版のzipをアップロードし直します。zipは、リリースを公開したときにGitHub Actionsが作ります。
+
+HTMLへの変換にNode.js 18以上を使います。アプリの実行環境にNode.jsがないときは、原稿のMarkdownを渡すところで止まります。
+
+手元でzipを作るときは、リポジトリのルートで次を実行します。zipを空のフォルダーに展開し、中のファイルだけで変換と点検が動くかも確かめます。
+
+```bash
+scripts/build-zip.sh dist/research-report.zip
+```
 
 ## 使い方
 
@@ -83,6 +93,7 @@ npm run build
 | `skills/research-report/assets/` | HTMLのひな形と、`renderer/`から作ったCSS |
 | `renderer/` | `render.mjs`のもとのコード（TypeScriptとReact）、ビルド、テスト |
 | `tests/` | 原稿の点検のテストと、テストに使う架空の原稿 |
+| `scripts/build-zip.sh` | アプリに上げるzipを作り、展開したスキルだけで動くかを確かめる |
 | `docs/` | 見本のHTML |
 | `ci/plugin-validate/` | CIでプラグインの設定を検証するときに使うClaude Codeの版 |
 
@@ -92,6 +103,19 @@ npm run build
 python3 -m unittest discover -s tests
 cd renderer && npm ci && npm run check:types && npm run lint && npm run build && npm test
 ```
+
+## バージョン管理
+
+[Semantic Versioning 2.0.0](https://semver.org/lang/ja/)に従い、`vX.Y.Z`の形のgitタグで版を示します。タグはgitだけに置き、`plugin.json`にはバージョンを書きません。
+
+| 上げる桁 | 変更の内容 |
+| --- | --- |
+| X（メジャー） | 原稿の記法の削除や意味の変更、`render.mjs`や`check_report.py`の引数の変更、インストール方法の変更 |
+| Y（マイナー） | 記法や部品の追加、plain-uiの版上げなど、既存の原稿がそのまま使える変更 |
+| Z（パッチ） | 誤字や説明の修正、変換や点検の不具合の直し |
+
+- `1.0.0`までは`0.Y.Z`で、マイナーの変更にも記法の削除や意味の変更を含めることがあります
+- 変更点は[Releases](https://github.com/knk1313/research-report/releases)に書きます。リリースの手順は[AGENTS.md](AGENTS.md)の「リリース」を参照してください
 
 ## ライセンス
 

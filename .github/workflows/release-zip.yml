@@ -27,14 +27,15 @@ jobs:
         with:
           ref: ${{ env.TAG }}
           persist-credentials: false
-      # __pycache__ はスクリプトを手元で動かしたときにできるもので、スキルには要らないため除く
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 18
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      # zipを作り、展開したスキルだけで変換と点検が動くかを確かめる。CIのzipのジョブと同じスクリプト
       - name: スキルのzipを作る
-        working-directory: skills
-        run: zip -r -X "$RUNNER_TEMP/research-report-$TAG.zip" research-report -x '*/__pycache__/*' '*.pyc' '*/.DS_Store'
-      - name: zipの中身を確かめる
-        run: |
-          unzip -l "$RUNNER_TEMP/research-report-$TAG.zip"
-          unzip -l "$RUNNER_TEMP/research-report-$TAG.zip" | grep -q ' research-report/SKILL.md$'
+        run: scripts/build-zip.sh "$RUNNER_TEMP/research-report-$TAG.zip"
       - name: Releaseに添付する
         env:
           GH_TOKEN: ${{ github.token }}
