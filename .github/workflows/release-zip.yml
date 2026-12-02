@@ -1,0 +1,42 @@
+name: Release zip
+
+# Releaseを公開したときに、スキルのzipを作ってそのReleaseに添付する。
+# claude.aiなどのアプリのスキルのアップロードに使う。手で作ると、余計なファイルの混入が起きるため
+on:
+  release:
+    types: [published]
+  # 既存のReleaseに添付し直すとき。タグ名を渡す
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "zipを添付するReleaseのタグ（例：v0.1.0）"
+        required: true
+
+permissions: {}
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    permissions:
+      # Releaseへの添付に使う
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 18
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      # zipを作り、展開したスキルだけで変換と点検が動くかを確かめる。CIのzipのジョブと同じスクリプト
+      - name: スキルのzipを作る
+        run: scripts/build-zip.sh "$RUNNER_TEMP/research-report-$TAG.zip"
+      - name: Releaseに添付する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/research-report-$TAG.zip" --clobber --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # CIのプラグインの検証で使うClaude Code。版を上げるときは、検証の警告の内容を見直す
+  - package-ecosystem: npm
+    directory: /ci/plugin-validate
+    schedule:
+      interval: weekly
+
+  # 原稿をHTMLにするスクリプトの依存パッケージ（plain-ui、React、Tailwindなど）。
+  # 版を上げたPRでは、CIの「生成したファイルが最新か」が落ちる。renderer/ で npm run build を実行し、差分をコミットする
+  - package-ecosystem: npm
+    directory: /renderer
+    schedule:
+      interval: weekly
+    groups:
+      renderer:
+        patterns: ["*"]
+
+  # GitHub Actions のワークフローで使うアクション
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
