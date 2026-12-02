@@ -1,7 +1,7 @@
 {
   "name": "research-report",
   "owner": {
-    "name": "Yuta Kondo"
+    "name": "knk1313"
   },
   "description": "research-report スキルを Claude Code プラグインとして配布するマーケットプレイス",
   "plugins": [
