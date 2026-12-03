@@ -4,6 +4,7 @@
 
 - AIは、調べてMarkdownの原稿を書くところまでを行います
 - HTMLは、スクリプト（`render.mjs`）が[plain-ui](https://github.com/knk1313/plain-ui)のReactの部品（npmの`@knk1313/plain-ui`）で組みます。デザインの決まりをレポートのたびにAIが読みに行かないので、トークンを使わず、見た目もぶれません
+- 観点が多い広い問いは、先に計画を立て、担当（サブエージェント）を3〜5本、並列に立てて集めます。担当の数と1本ごとの上限を先に決め、結論に効かない調べものを省きます
 - 結論を先に書き、本文は4000字を目安に絞ります。事実の文には出典の番号を付け、出典の一覧へリンクします
 - 原稿は、スクリプト（`check_report.py`）で点検します。節がそろっているか、出典の番号が一覧にあるか、引用が保存した出典の本文にあるかを調べます
 
@@ -87,7 +88,7 @@ npm run build
 | パス | 内容 |
 | --- | --- |
 | `skills/research-report/SKILL.md` | 手順の本体 |
-| `skills/research-report/references/` | レポートの型、調べ方、部品の対応 |
+| `skills/research-report/references/` | レポートの型、調べ方、並列で集める手順、部品の対応 |
 | `skills/research-report/scripts/render.mjs` | 原稿のMarkdownをHTMLにする。`renderer/`から作ったファイル |
 | `skills/research-report/scripts/check_report.py` | 原稿を点検する |
 | `skills/research-report/assets/` | HTMLのひな形と、`renderer/`から作ったCSS |
