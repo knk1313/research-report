@@ -17,7 +17,7 @@
 /plugin install research-report@research-report
 ```
 
-このリポジトリは非公開なので、入れるには、このリポジトリを読めるGitHubの認証（`gh auth login`やgitの認証情報）が要ります。新しい版を使うときは、`/plugin marketplace update research-report`でマーケットプレイスを更新します。
+新しい版を使うときは、`/plugin marketplace update research-report`でマーケットプレイスを更新します。
 
 日本語の校正も行うときは、[docs-rules](https://github.com/knk1313/docs-rules)も入れてください。
 
