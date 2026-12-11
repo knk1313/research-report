@@ -2,7 +2,7 @@
 
 `scripts/render.mjs` は、原稿のMarkdownを読み、要素ごとにplain-ui（`@knk1313/plain-ui`、https://github.com/knk1313/plain-ui）のReactの部品を置いて、HTMLを組む。部品にない要素（見出し、段落、箇条書き、コード）は、plain-uiの `docs/typography.md` と `docs/spacing/` の決まりのクラスで描く。
 
-`render.mjs` は、リポジトリの `renderer/` のコード（TypeScript）を、plain-uiとReactごと1ファイルにまとめたものである。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくてよい。
+`render.mjs` は、md-renderer（https://github.com/knk1313/md-renderer）のコード（TypeScript）を、plain-uiとReactごと1ファイルにまとめたものである。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくてよい。CSSとページの外枠も `render.mjs` に入っており、ほかのファイルを読まない。
 
 ## 対応表
 
@@ -33,24 +33,16 @@
 
 ## 色と書体
 
-- 色とクラス：`assets/report.css` は、`renderer/` のビルドが、Tailwind CSS v4とplain-uiの `tokens.css` から作る。使う部品と `renderer/src/` に出てくるクラスだけを含む。手で直さない
-- 書体：plain-uiはNoto Sans JPをnpmのパッケージで読み込むが、1ファイルのHTMLでは書体のファイルを置けないので、Google Fontsから読み込む（`assets/page.html`）。そのため、ビルドでは `tokens.css` から書体のパッケージの読み込みを除く
+- 色とクラス：md-rendererのビルドが、Tailwind CSS v4とplain-uiの `tokens.css` から作り、`render.mjs` に埋め込む。使う部品と、md-rendererのplain-uiのテーマに出てくるクラスだけを含む
+- 書体：plain-uiはNoto Sans JPをnpmのパッケージで読み込むが、1ファイルのHTMLでは書体のファイルを置けないので、Google Fontsから読み込む
 
-## plain-uiが変わったとき
+## 変換を変えるとき
 
-リポジトリの `renderer/` で、plain-uiの版を上げて作り直す。Dependabotが版上げのPRを出したときも同じで、PRのブランチで作り直して差分をコミットする。
+plain-uiの版上げ、部品や記法の追加は、md-rendererで行い、テストもmd-rendererに足す。できた `render.mjs` を、このリポジトリに書き出してコミットする。記法を足したら、この対応表も直す。
 
 ```bash
-cd renderer
-npm install @knk1313/plain-ui@<版> --save-exact
-npm run build   # skills/research-report/scripts/render.mjs と assets/report.css を作り直す
-npm test
+# md-renderer で
+npm install @knk1313/plain-ui@<版> --save-exact   # 版を上げるとき
+npm run build && npm test
+node build.mjs --out ../research-report/skills/research-report/scripts
 ```
-
-CIは、コミットした `render.mjs` と `report.css` が、いまのコードと依存パッケージから作ったものと同じかを確かめる（`npm run check:build`）。
-
-## 部品を足すとき
-
-1. 使う部品を `renderer/src/Report.tsx` で読み込んで置く。新しい部品を使ったら、`renderer/src/report.css` の `@source` に、その部品のディレクトリを足す（足さないと、部品のクラスのCSSが出ない）
-2. 原稿でその部品を呼ぶ記法を決め、`renderer/src/parse.ts` に足す。記法はMarkdownとして読んでも意味が通るものにする（GitHubのアラート `> [!NOTE]` のように）
-3. この対応表と、テストの原稿（`tests/fixtures/report.md`）と、`renderer/test/` に足す。テストは、HTMLに出たクラスのうちCSSに定義のないものを見つける

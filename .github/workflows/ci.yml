@@ -34,35 +34,6 @@ jobs:
       - name: スクリプトのテスト
         run: python -m unittest discover -s tests -v
 
-  # 原稿をHTMLにするスクリプト（renderer/ から作る skills/research-report/scripts/render.mjs）
-  renderer:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: renderer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-      - name: 依存パッケージを入れる
-        run: npm ci --no-audit --no-fund
-      - name: 型の検査
-        run: npm run check:types
-      # plain-uiのパッケージに入っているリントで、部品にない要素のクラスがplain-uiの決まりを守っているかを調べる
-      - name: plain-uiのリント
-        run: npm run lint
-      # コミットしたrender.mjsとreport.cssが、いまのsrcと依存パッケージから作ったものと同じかを確かめる。
-      # Dependabotがplain-uiなどの版を上げたPRでは、ここで落ちる。renderer/ で npm run build を実行し、差分をコミットする
-      - name: 生成したファイルが最新か
-        run: npm run check:build
-      - name: 変換のテスト
-        run: npm test
-
   # claude.aiなどのアプリに上げるzipを、リリースのときと同じスクリプトで作り、展開したスキルだけで動くかを確かめる。
   # Node.jsは、READMEに書いた最低の版（18）で動かす
   zip:

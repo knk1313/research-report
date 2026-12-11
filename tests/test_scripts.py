@@ -1,6 +1,6 @@
 """skills/research-report/scripts/check_report.py の動作を確かめるテスト。
 
-HTMLへの変換（render.mjs）のテストは renderer/test/ にある。
+HTMLへの変換（render.mjs）のテストは md-renderer（https://github.com/knk1313/md-renderer）にある。
 
 調査の題材は架空のもの（tests/fixtures/）を使う。
 実行：python3 -m unittest discover -s tests

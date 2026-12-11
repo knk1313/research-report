@@ -67,15 +67,15 @@ node skills/research-report/scripts/render.mjs report.md report.html
 
 ## plain-uiとの同期
 
-`render.mjs`は、`renderer/`のコードを、plain-uiとReactごと1ファイルにまとめたものです。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくて済みます。plain-uiの版を上げるときは、`renderer/`で作り直します。
+`render.mjs`は、[md-renderer](https://github.com/knk1313/md-renderer)のコードを、plain-uiとReactごと1ファイルにまとめたものです。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくて済みます。変換やplain-uiの版を変えるときは、md-rendererで直し、このリポジトリに書き出します。
 
 ```bash
-cd renderer
+# md-renderer で
 npm install @knk1313/plain-ui@<版> --save-exact
-npm run build
+node build.mjs --out ../research-report/skills/research-report/scripts
 ```
 
-手順の詳しいことは[references/components.md](skills/research-report/references/components.md)にあります。
+`render.mjs`の先頭の行に、作ったmd-rendererの版が書いてあります。
 
 ## 必要なもの
 
@@ -89,10 +89,8 @@ npm run build
 | --- | --- |
 | `skills/research-report/SKILL.md` | 手順の本体 |
 | `skills/research-report/references/` | レポートの型、調べ方、並列で集める手順、部品の対応 |
-| `skills/research-report/scripts/render.mjs` | 原稿のMarkdownをHTMLにする。`renderer/`から作ったファイル |
+| `skills/research-report/scripts/render.mjs` | 原稿のMarkdownをHTMLにする。md-rendererから作ったファイル |
 | `skills/research-report/scripts/check_report.py` | 原稿を点検する |
-| `skills/research-report/assets/` | HTMLのひな形と、`renderer/`から作ったCSS |
-| `renderer/` | `render.mjs`のもとのコード（TypeScriptとReact）、ビルド、テスト |
 | `tests/` | 原稿の点検のテストと、テストに使う架空の原稿 |
 | `scripts/build-zip.sh` | アプリに上げるzipを作り、展開したスキルだけで動くかを確かめる |
 | `docs/` | 見本のHTML |
@@ -102,7 +100,7 @@ npm run build
 
 ```bash
 python3 -m unittest discover -s tests
-cd renderer && npm ci && npm run check:types && npm run lint && npm run build && npm test
+scripts/build-zip.sh /tmp/research-report.zip
 ```
 
 ## バージョン管理

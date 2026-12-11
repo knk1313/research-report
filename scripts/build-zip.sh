@@ -5,7 +5,7 @@
 #
 # zipの一番上に research-report/ のフォルダーが来るようにする（アプリがその形を求めるため）。
 # 作ったあと、zipを空のフォルダーに展開し、中のファイルだけで HTML への変換と原稿の点検が動くかを確かめる。
-# render.mjs は plain-ui と React を1ファイルにまとめたものなので、npm のパッケージがなくても動くはずである。
+# render.mjs は md-renderer で plain-ui と React、CSS まで1ファイルにまとめたものなので、npm のパッケージがなくても動くはずである。
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
@@ -22,7 +22,7 @@ rm -f "$out"
 unzip -l "$out"
 
 # スキルを動かすのに要るファイルが入っているか
-for f in SKILL.md scripts/render.mjs scripts/check_report.py assets/page.html assets/report.css; do
+for f in SKILL.md scripts/render.mjs scripts/check_report.py; do
   if ! unzip -l "$out" | grep -q " research-report/$f\$"; then
     echo "zipに research-report/$f がない" >&2
     exit 1

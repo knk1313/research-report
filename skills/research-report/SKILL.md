@@ -86,7 +86,7 @@ Node.jsがなくて動かせないときは、HTMLを手で書かずに、その
 - Artifactツールがある環境：`report.html` をArtifactとして公開し、リンクを示す。`icon` は `search` にする
 - それ以外：HTMLのファイルのパスを示す
 
-HTMLを手で直さない。直したいところは `report.md` を直して作り直す。見た目を変えたいときは、レポートではなく、このリポジトリの `renderer/`（またはplain-ui）を直す。
+HTMLを手で直さない。直したいところは `report.md` を直して作り直す。見た目を変えたいときは、レポートではなく、`render.mjs` のもとのmd-renderer（またはplain-ui）を直す。
 
 ## 最後の報告
 
