@@ -2,7 +2,7 @@
 
 `scripts/render.mjs` は、原稿のMarkdownを読み、要素ごとにplain-ui（`@knk1313/plain-ui`、https://github.com/knk1313/plain-ui）のReactの部品を置いて、HTMLを組む。部品にない要素（見出し、段落、箇条書き、コード）は、plain-uiの `docs/typography.md` と `docs/spacing/` の決まりのクラスで描く。
 
-`render.mjs` は、md-renderer（https://github.com/knk1313/md-renderer）のコード（TypeScript）を、plain-uiとReactごと1ファイルにまとめたものである。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくてよい。CSSとページの外枠も `render.mjs` に入っており、ほかのファイルを読まない。
+`render.mjs` は、[md-renderer](https://github.com/knk1313/md-renderer)のコード（TypeScript）を、plain-uiとReactごと1ファイルにまとめたものである。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくてよい。CSSとページの外枠も `render.mjs` に入っており、ほかのファイルを読まない。
 
 ## 対応表
 

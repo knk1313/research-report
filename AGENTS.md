@@ -20,7 +20,7 @@
 | アプリに上げるzipを作って動かす | `scripts/build-zip.sh dist/research-report.zip` | リポジトリのルート |
 | プラグインの検証 | `npm ci`の後に`node_modules/.bin/claude plugin validate ../..` | `ci/plugin-validate/` |
 
-原稿の点検（`check_report.py`）は、Pythonの標準ライブラリーだけで書く。HTMLへの変換（`skills/research-report/scripts/render.mjs`）は、別のリポジトリのmd-renderer（https://github.com/knk1313/md-renderer）で作ったファイルなので、手で直さない。変換を変えるときはmd-rendererで直し、`node build.mjs --out <このリポジトリ>/skills/research-report/scripts` で書き出す。
+原稿の点検（`check_report.py`）は、Pythonの標準ライブラリーだけで書く。HTMLへの変換（`skills/research-report/scripts/render.mjs`）は、別のリポジトリの[md-renderer](https://github.com/knk1313/md-renderer)で作ったファイルなので、手で直さない。変換を変えるときはmd-rendererで直し、`node build.mjs --out <このリポジトリ>/skills/research-report/scripts` で書き出す。
 
 ## git操作
 
