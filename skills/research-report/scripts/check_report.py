@@ -104,7 +104,9 @@ def check(md: str, texts: list[str] | None, max_chars: int) -> tuple[list[str], 
     if chars > max_chars:
         warnings.append(f"本文が {chars}字ある（目安 {max_chars}字まで）。結論に効かない段落を削る")
 
-    quotes = [(i, m.group(1)) for i, l in enumerate(lines, 1) for m in [re.search(r"原文[：:]\s*[\"“「](.+?)[\"”」]", l)] if m]
+    # 開きの記号に対応する閉じの記号で切り（「…」の中の "…" で途中で切らない）、1行の引用をすべて見る
+    quote_re = re.compile(r"原文[：:]\s*(?:\"(.+?)\"|“(.+?)”|「(.+?)」)")
+    quotes = [(i, m.group(m.lastindex)) for i, l in enumerate(lines, 1) for m in quote_re.finditer(l)]
     unmatched = 0
     if texts is not None:
         corpus = [norm(t) for t in texts]
