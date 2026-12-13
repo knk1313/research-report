@@ -54,6 +54,17 @@ class CheckReportTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("原文の引用が、出典の本文に見つからない", r.stdout)
 
+    def test_quote_checks_matching_closer_and_every_quote_in_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            sources = Path(d) / "sources"
+            sources.mkdir()
+            (sources / "1.txt").write_text("市は別のことを言った", encoding="utf-8")
+            md = "# 題\n\n## 結論\n\n- a〔1〕原文：「市は\"重点\"を置く」と原文：「全く無い文」\n\n## 出典\n\n1. [x](https://example.com/)\n"
+            r = self.check_text(md, "--texts", str(sources))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("見つからない：市は\"重点\"を置く", r.stdout)
+        self.assertIn("見つからない：全く無い文", r.stdout)
+
     def test_length_warning(self):
         r = self.check_text("# 題\n\n## 結論\n\n- a〔1〕\n\n## 分かっていないこと\n\nない\n\n## 出典\n\n1. [x](https://example.com/)\n", "--max-chars", "1")
         self.assertEqual(r.returncode, 0)
