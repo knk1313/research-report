@@ -1,75 +1,75 @@
-# 計画して並列で集める
+# Plan and collect in parallel
 
-手順2で、問いが広いときに使う。先に計画を立て、担当（サブエージェント）を並列に立てて集める。集めた結果は、順に調べたときと同じ `notes.md` と `sources/` に入れるので、手順3からは変わらない。
+Use this in step 2 when the question is broad. Make a plan first, then start workers (担当, subagents) in parallel to collect. Put the collected results in the same `notes.md` and `sources/` as when investigating in order, so nothing changes from step 3 on.
 
-担当を立てると、順に調べるより何倍もトークンを使う。計画で決めるのは、結論に効かない担当を立てないことと、1本ごとの上限である。
+Starting workers uses many times more tokens than investigating in order. What the plan decides is not starting workers that do not affect the conclusion, and the limit per worker.
 
-## 使う条件
+## Conditions for use
 
-次の両方に当てはまるときに使う。
+Use when both of the following apply.
 
-- 問いが、重ならない3つ以上の観点（サブ質問）に分かれる
-- 順に調べると、上限（検索15回、ページ20件）に収まらない見込みである
+- The question splits into three or more non-overlapping viewpoints (sub-questions)
+- Investigating in order is not expected to fit within the limits (15 searches, 20 pages)
 
-どちらかに当てはまらなければ、`research.md` のとおりに順に調べる。担当を立てる道具（Agentツールなど）がない環境でも、順に調べる。
+If either does not apply, investigate in order as in `research.md`. Also investigate in order in an environment with no tool for starting workers (the Agent tool and the like).
 
-## 1. 完了の形とサブ質問を決める
+## 1. Decide the done state and the sub-questions
 
-手順1で `notes.md` の先頭に書いた問い、読む人、範囲の下に、次を書く。
+Below the question, reader, and scope written at the top of `notes.md` in step 1, write the following.
 
-- 完了の形：結論の節で何が言えれば終わりか。結論の項目を仮に3つまで書く
-- サブ質問：3〜5本。それぞれに「答えると結論の何が進むか」を一文で付ける。一文で答えられないサブ質問は削る
-- 深さ：分野の全体をつかむ問いなら、広く浅く集める。読む人が何かを決めるための問いなら、決める基準に関わる一次情報を深く集める
+- Done state (完了の形): what the conclusion section must be able to say for the work to be finished. Tentatively write up to 3 conclusion items
+- Sub-questions: 3 to 5. Attach to each one sentence on 「答えると結論の何が進むか」 (what answering it advances in the conclusion). Cut sub-questions you cannot answer this for in one sentence
+- Depth: for a question about grasping a whole field, collect broadly and shallowly. For a question whose reader is deciding something, collect deeply the primary information bearing on the decision criteria
 
-並べたサブ質問を、次の3つで見直す。
+Review the listed sub-questions with the following three.
 
-| 見直し | 問い | 直し方 |
+| Review | Question | How to fix |
 | --- | --- | --- |
-| 上 | 結論の仮置きに、どのサブ質問も答えない項目はないか | サブ質問を足すか、結論の仮置きを直す |
-| 横 | 2本のサブ質問が、同じページを読むことにならないか | 1本にまとめるか、範囲（期間、地域、情報源）で分ける |
-| 下 | 何を探せば答えになるかが決まっているか | 探す資料の種類（統計、公式の発表、論文など）を書き足す |
+| Above | Is there an item in the tentative conclusion that no sub-question answers? | Add a sub-question, or fix the tentative conclusion |
+| Across | Will two sub-questions end up reading the same pages? | Merge into one, or split by scope (period, region, information source) |
+| Below | Is it decided what to look for to get an answer? | Add the kind of material to look for (statistics, official announcements, papers, and so on) |
 
-## 2. 担当の数と上限を決める
+## 2. Decide the number of workers and the limits
 
-| 項目 | 決まり |
+| Item | Rule |
 | --- | --- |
-| 担当の数 | サブ質問1本に1本。3〜5本 |
-| 1本の上限 | 検索とページの読み込みを合わせて12回まで |
-| 追加の調査 | 全体で1回まで（5で行う） |
-| 確かめ役 | 数値が結論を左右する調査のときだけ、1本足してよい |
-| モデル | 担当は、追加の調査と確かめ役を含め、すべてSonnetで立てる |
+| Number of workers | One per sub-question. 3 to 5 |
+| Limit per worker | Up to 12 searches and page reads combined |
+| Additional research | Up to once in total (done in 5) |
+| Verifier (確かめ役) | Only for research where numbers drive the conclusion, one may be added |
+| Model | Start all workers, including the additional research and the verifier, on Sonnet |
 
-担当はすべてSonnetで立てる。Agentツールなら `model: "sonnet"` を指定する。計画、原稿、点検、校正は、担当に任せず自分で行う。利用者がモデルを指定したときは、その指定に従う。
+Start all workers on Sonnet. With the Agent tool, specify `model: "sonnet"`. Do the planning, manuscript, checking, and proofreading yourself, not through workers. When the user specifies a model, follow that.
 
-上限に収まらないほど大きな問いは、担当を増やさない。問いを分けることを利用者に提案する。
+For a question too large to fit within the limits, do not add workers. Propose to the user that the question be split.
 
-## 3. 依頼文を書く
+## 3. Write the request text
 
-担当は、この会話を見ていない。担当ごとに、次の6つを書いた依頼文を渡す。
+A worker has not seen this conversation. Give each worker a request text that states the following six.
 
-1. 目的：全体の問いと、このサブ質問が結論の何に効くか
-2. 範囲：期間、地域、対象。ほかの担当が受け持つことは調べないと書く
-3. 情報源：`research.md` の「探す順番」と、開けないページの扱い（写しやキャッシュ、アーカイブから回り込まない）を写す
-4. 上限と止めどころ：1本の上限と、答えたいこと。上限に達したら、確かめた分と残った穴を返すと書く
-5. 保存先と番号：`<作業フォルダー>/sources/` の絶対パスと、使う番号。担当1は101から、担当2は201からのように、担当ごとに百の位を分ける
-6. 返す形：`research.md` の「調査メモ」の形の項目を、番号の順に並べ、最後に「残った穴」を箇条書きで付ける。ページの本文は返さない
+1. Purpose: the overall question, and what in the conclusion this sub-question affects
+2. Scope: period, region, subject. State not to research what other workers cover
+3. Information sources: copy the 「Search order」 of `research.md` and the handling of pages that cannot be opened (do not go around through copies, caches, or archives)
+4. Limit and stopping point: the per-worker limit and what you want answered. State that on reaching the limit, the worker returns what was confirmed and the remaining gaps
+5. Save location and numbers: the absolute path of `<作業フォルダー>/sources/` and the numbers to use. Separate the hundreds digit per worker, such as from 101 for worker 1 and from 201 for worker 2
+6. Return format: the items in the form of 「Research notes」 in `research.md`, listed in number order, with 「残った穴」 (remaining gaps) as a bullet list at the end. Do not return page bodies
 
-担当には、`notes.md` に書かせない。原文を引くページの本文だけを、`sources/<番号>.txt` に保存させる。
+Do not let workers write to `notes.md`. Have them save only the body of pages whose original text is quoted, to `sources/<番号>.txt`.
 
-## 4. 並列で集める
+## 4. Collect in parallel
 
-すべての担当を一度に立てる。
+Start all workers at once.
 
-- 返ってきた項目は、担当の順に `notes.md` に足す。担当ごとに `## 担当2：<サブ質問>` の見出しを置き、その下に項目を並べる
-- 担当が返した要点と原文は、担当が書いた主張として扱う。原稿に使う数値は、手順4で出典の本文と見比べる
-- ほとんどの担当が終わり、1本だけ遅いときは、その1本を打ち切って先に進む。打ち切ったサブ質問は、5で穴として扱う
+- Add the returned items to `notes.md` in worker order. Put a heading `## 担当2：<サブ質問>` for each worker and list the items under it
+- Treat the key points and original text a worker returned as claims written by the worker. Compare the numbers used in the manuscript with the source texts in step 4
+- When most workers have finished and only one is slow, cut that one off and move on. Treat the cut-off sub-question as a gap in 5
 
-## 5. 穴を確かめる
+## 5. Check the gaps
 
-結論の仮置きに照らして、答えの足りない点を挙げる。
+In light of the tentative conclusion, list the points where the answer is lacking.
 
-- 追加の調査は1回だけ行う。自分で順に調べるか、担当を1本だけ立てる。上限は担当1本分とする
-- 追加の調査で埋まらない点は、原稿の「分かっていないこと」に書く
-- 担当どうしで数値や主張が食い違うときは、`research.md` の決まりのとおり、両方を残す
+- Do additional research only once. Investigate in order yourself, or start just one worker. The limit is that of one worker
+- Write points the additional research does not fill in 「分かっていないこと」 of the manuscript
+- When numbers or claims disagree between workers, keep both, per the rule in `research.md`
 
-終わったら、手順3（原稿を書く）に進む。
+When done, proceed to step 3 (write the manuscript).
