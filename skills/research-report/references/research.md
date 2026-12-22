@@ -1,30 +1,30 @@
-# 調べ方
+# How to investigate
 
-## 探す順番
+## Search order
 
-1. 一次情報：公的機関の統計や計画、当事者（企業、団体、自治体）の公式の資料、論文
-2. 一次情報をまとめたもの：報道、業界団体のレポート、解説記事
-3. 個人の記事やSNS：一次情報への道案内にだけ使い、出典にはしない
+1. Primary information: statistics and plans of public institutions, official material of the parties involved (companies, organizations, local governments), papers
+2. Compilations of primary information: news reports, industry association reports, explanatory articles
+3. Personal articles and social media: use only as guides to primary information; do not use as sources
 
-検索の結果の抜粋（スニペット）だけで書かない。ページそのものを読んでから調査メモに書く。
+Do not write from search result excerpts (snippets) alone. Read the page itself before writing it in the research notes.
 
-ページが開けないとき（読み込めない、断られる）は、同じ内容の別の一次情報を探す。写しやキャッシュ、アーカイブから回り込まない。開けなかったページは、調査メモに「開けなかった」と書き、最後の報告で伝える。
+When a page cannot be opened (does not load, is refused), look for other primary information with the same content. Do not go around through copies, caches, or archives. Write 「開けなかった」 for the page that could not be opened in the research notes, and report it in the final report.
 
-## 上限
+## Limits
 
-| 項目 | 既定値 |
+| Item | Default |
 | --- | --- |
-| 検索 | 15回 |
-| 読むページ | 20件 |
-| レポートに載せる出典 | 12件まで |
+| Searches | 15 |
+| Pages read | 20 |
+| Sources listed in the report | Up to 12 |
 
-この上限は、順に調べるときのものである。並列で集めるときの上限は `parallel.md` に従う。レポートに載せる出典の上限は、どちらでも同じである。
+These limits are for investigating in order. The limits when collecting in parallel follow `parallel.md`. The limit on sources listed in the report is the same for both.
 
-上限に達したら、足りない点を「分かっていないこと」に書いて、原稿に進む。利用者が「しっかり」「網羅的に」と頼んだときは、上限を2倍まで広げる。問いが重ならない3つ以上の観点に分かれ、上の上限に収まらない見込みのときは、調べ始める前に、`parallel.md` の手順で並列に集めることに決める（SKILL.mdの手順2）。並列でも足りないほど大きな問いは、問いを分けることを利用者に提案する。
+When a limit is reached, write the missing points in 「分かっていないこと」 and proceed to the manuscript. When the user asked for 「しっかり」「網羅的に」, widen the limits up to 2 times. When the question splits into three or more non-overlapping viewpoints and is not expected to fit within the limits above, decide before starting to investigate to collect in parallel by the procedure in `parallel.md` (step 2 of SKILL.md). For a question so large that even parallel collection is not enough, propose to the user that the question be split.
 
-## 調査メモ
+## Research notes
 
-`<作業フォルダー>/notes.md` に、読んだページごとに次の形で書く。原稿は、このメモだけを材料に書く。読みながら原稿を書くと、記憶で補ったことが混ざりやすいためである。
+Write each page read in `<作業フォルダー>/notes.md` in the following form. Write the manuscript using only these notes as material. Writing the manuscript while reading makes it easy for things filled in from memory to get mixed in.
 
 ```text
 ## 3. 運転手不足、増便に壁
@@ -35,7 +35,7 @@
 - 本文：sources/3.txt
 ```
 
-- 番号は、調査メモの中の通し番号にする。原稿の出典の番号は、原稿を書くときに振り直す
-- 原文は、ページから一字一句そのまま写す。後で `check_report.py` が `sources/` の本文と照合する
-- 本文を保存するのは、原文を引くページだけでよい。保存するときは、ページの本文をテキストにして、`sources/<調査メモの番号>.txt` に書く
-- 出典どうしで数値や主張が食い違うときは、両方をメモに残し、原稿の「分かっていないこと」に両方の出典つきで書く。どちらが正しいかを推測で決めない
+- Numbers are sequential within the research notes. Reassign the source numbers of the manuscript when writing the manuscript
+- Copy 原文 (the original text) verbatim from the page. `check_report.py` later matches it against the text in `sources/`
+- Saving the body is needed only for pages whose original text is quoted. To save, turn the page body into text and write it to `sources/<調査メモの番号>.txt` (the research note number)
+- When numbers or claims disagree between sources, keep both in the notes and write them in 「分かっていないこと」 of the manuscript with both sources. Do not decide by guessing which is correct

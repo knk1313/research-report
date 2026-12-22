@@ -1,8 +1,8 @@
-# レポートの型
+# Report format
 
-原稿（`report.md`）は、次の型で書く。`## 結論` と `## 出典` は必ず置き、名前を変えない（`check_report.py` と `render.mjs` が名前で見分ける）。間の節は、問いに合わせて2〜4個立てる。
+Write the manuscript (`report.md`) in the following format. Always include `## 結論` and `## 出典`, and do not rename them (`check_report.py` and `render.mjs` identify them by name). Make 2 to 4 sections in between to fit the question.
 
-案内のコメント（`<!-- -->`）は原稿に残さない。
+Do not leave the guidance comments (`<!-- -->`) in the manuscript.
 
 ````markdown
 # <問いを、答えが気になる形の一文で>
@@ -31,18 +31,18 @@
 2. [<題>](<URL>) — <発行者>、<発行日>
 ````
 
-## 書き方
+## How to write
 
-- 結論の項目は、主語と述語のそろった文にする。体言止めにしない
-- 箇条書きは、1項目を1行に書き、記号や番号のあとに半角スペースを入れる（`- 項目`、`1. 手順`）
-- 表の数値の列は、すべての行を数値（`120,000人`、`1.4倍`、`35%`）にする。そうすると、HTMLで右寄せになる
-- 出典の一覧は、本文で最初に使った順に番号を振る。本文で使わなかったページは載せない
-- 出典を引くときは、主張の中心になる一文だけを `> 原文："..."` で、出典の本文から一字一句そのまま写す。1節に1〜2か所までにする
-- 注意を促したいことは `> [!WARNING]`、前提や但し書きは `> [!NOTE]` にする。1つのレポートで3つまでにする。多いと、どれも目立たなくなるため
+- Make conclusion items sentences with a matching subject and predicate. Do not end them on a noun (体言止め)
+- In bullet lists, write one item per line with a half-width space after the mark or number (`- 項目`, `1. 手順`)
+- Make every row of a numeric table column a number (`120,000人`, `1.4倍`, `35%`). Then it is right-aligned in HTML
+- Number the source list in order of first use in the body. Do not list pages not used in the body
+- When quoting a source, copy only the one sentence central to the claim, verbatim from the source text, as `> 原文："..."`. Up to 1 or 2 places per section
+- Use `> [!WARNING]` for things to call attention to, and `> [!NOTE]` for premises and provisos. Up to 3 per report. With many, none of them stands out
 
-## 論文を何本も扱うとき
+## When handling many papers
 
-先行研究の洗い出しのように、論文を何本も扱うときは、観点の節に、論文ごとに1行の表を置く。
+When handling many papers, as in surveying prior work, put a table with one row per paper in a viewpoint section.
 
 ```markdown
 | 論文 | 対象 | 方法 | 分かったこと |
@@ -50,4 +50,4 @@
 | 佐藤ほか（2024）〔1〕 | 架空県の5市 | 住民の意見の自由記述を分類 | 交通の課題が最も多い |
 ```
 
-1本を深く読む必要があるものは、paper-analysisスキルで別のレポートにし、このレポートからリンクする。
+For one that needs to be read deeply, make a separate report with the paper-analysis skill and link to it from this report.

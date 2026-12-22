@@ -1,44 +1,44 @@
-# Markdownとplain-uiの部品の対応
+# Mapping between Markdown and plain-ui components
 
-`scripts/render.mjs` は、原稿のMarkdownを読み、要素ごとにplain-ui（`@knk1313/plain-ui`、https://github.com/knk1313/plain-ui）のReactの部品を置いて、HTMLを組む。部品にない要素（見出し、段落、箇条書き、コード）は、plain-uiの `docs/typography.md` と `docs/spacing/` の決まりのクラスで描く。
+`scripts/render.mjs` reads the manuscript's Markdown and builds the HTML by placing React components of plain-ui (`@knk1313/plain-ui`, https://github.com/knk1313/plain-ui) for each element. Elements with no component (headings, paragraphs, bullet lists, code) are drawn with the classes defined by the rules in plain-ui's `docs/typography.md` and `docs/spacing/`.
 
-`render.mjs` は、[md-renderer](https://github.com/knk1313/md-renderer)のコード（TypeScript）を、plain-uiとReactごと1ファイルにまとめたものである。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくてよい。CSSとページの外枠も `render.mjs` に入っており、ほかのファイルを読まない。
+`render.mjs` is the code (TypeScript) of [md-renderer](https://github.com/knk1313/md-renderer) bundled with plain-ui and React into one file. Using the skill only requires running it with Node.js; no npm packages need to be installed. The CSS and the page frame are also inside `render.mjs`, and it reads no other files.
 
-## 対応表
+## Mapping table
 
-| Markdown | 描くもの | plain-uiの部品、決まり |
+| Markdown | What is drawn | plain-ui component or rule |
 | --- | --- | --- |
-| `# 見出し` | ページ見出し（`text-2xl font-semibold`）。1つだけ | `docs/typography.md` |
-| `# ` の直後の段落 | リード文（`text-muted-foreground`） | `docs/typography.md` |
-| `## 見出し` | 節の見出し（`text-xl font-semibold`）。節は `space-y-4`、節どうしは `space-y-8` | `docs/typography.md`、`docs/spacing/placement.md` |
-| `### ` `#### ` | 小見出し（`text-lg font-medium`、`text-base font-medium`） | `docs/typography.md` |
-| 段落 | 読ませる文章（`max-w-prose text-base leading-relaxed`） | `docs/typography.md` |
-| `- ` `1. ` | 箇条書き（2段まで） | `docs/typography.md` |
-| 表 | 表。すべての行が数値の列は右寄せ・等幅数字。はみ出す表は横に送る | `Table`、`TableHead`、`TableBody`、`TableRow`、`TableHeaderCell`、`TableCell` |
-| `[文字](URL)`、裸のURL | TextLink。外部のサイトは `external`（新しいタブで開く印つき） | `TextLink` |
-| `〔1〕` `〔1、3〕` | 出典の一覧へのTextLink | `TextLink` |
-| `〔p.5 §3.2〕` | 根拠の場所（`text-sm text-muted-foreground`） | `docs/typography.md` |
-| `> [!NOTE]` | Banner（`info`） | `Banner` |
-| `> [!TIP]` | Banner（`success`） | 同上 |
-| `> [!IMPORTANT]` | Banner（`interactive`） | 同上 |
-| `> [!WARNING]` | Banner（`warning`） | 同上 |
-| `> [!CAUTION]` | Banner（`danger`。読み上げは `alert`） | 同上 |
-| `> 補足：...` | Banner（`neutral`） | 同上 |
-| `> 原文："..."` | Cardの中に、Badge「原文」と引用の文 | `Card`、`Badge` |
-| `> ` そのほかの引用 | Cardの中に、Badge「引用」と引用の文 | 同上 |
+| `# 見出し` | Page heading (`text-2xl font-semibold`). Only one | `docs/typography.md` |
+| The paragraph right after `# ` | Lead sentence (`text-muted-foreground`) | `docs/typography.md` |
+| `## 見出し` | Section heading (`text-xl font-semibold`). Within a section `space-y-4`, between sections `space-y-8` | `docs/typography.md`, `docs/spacing/placement.md` |
+| `### ` `#### ` | Subheadings (`text-lg font-medium`, `text-base font-medium`) | `docs/typography.md` |
+| Paragraph | Reading text (`max-w-prose text-base leading-relaxed`) | `docs/typography.md` |
+| `- ` `1. ` | Bullet list (up to 2 levels) | `docs/typography.md` |
+| Table | Table. Columns where every row is numeric are right-aligned with tabular figures. An overflowing table scrolls horizontally | `Table`, `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell`, `TableCell` |
+| `[文字](URL)`, bare URL | TextLink. External sites are `external` (with a mark for opening in a new tab) | `TextLink` |
+| `〔1〕` `〔1、3〕` | TextLink to the source list | `TextLink` |
+| `〔p.5 §3.2〕` | Location of the evidence (`text-sm text-muted-foreground`) | `docs/typography.md` |
+| `> [!NOTE]` | Banner (`info`) | `Banner` |
+| `> [!TIP]` | Banner (`success`) | Same as above |
+| `> [!IMPORTANT]` | Banner (`interactive`) | Same as above |
+| `> [!WARNING]` | Banner (`warning`) | Same as above |
+| `> [!CAUTION]` | Banner (`danger`. Read aloud as `alert`) | Same as above |
+| `> 補足：...` | Banner (`neutral`) | Same as above |
+| `> 原文："..."` | Badge 「原文」 and the quoted sentence inside a Card | `Card`, `Badge` |
+| Other quotes with `> ` | Badge 「引用」 and the quoted sentence inside a Card | Same as above |
 | `---` | Separator | `Separator` |
-| `` `コード` ``、コードブロック | `font-mono` の文字。ブロックはCardと同じ面 | `docs/typography.md` |
-| `## 出典` の番号付きリスト | 出典の一覧。題を新しいタブで開くリンクにし、下にサイトの名前を書く | `TextLink`。並べ方は `WebSearchResults` の「見つけたページ」にそろえる（部品のままでは、たたんで表示され、本文から飛べないため） |
-| `## ` が4個以上 | 目次（Cardの中のリンクの一覧） | `Card` |
+| `` `コード` ``, code block | `font-mono` text. A block has the same surface as a Card | `docs/typography.md` |
+| Numbered list under `## 出典` | Source list. The title is a link that opens in a new tab, with the site name written below | `TextLink`. The layout matches 「見つけたページ」 of `WebSearchResults` (because the component as is displays folded and cannot be jumped to from the body) |
+| 4 or more `## ` | Table of contents (list of links inside a Card) | `Card` |
 
-## 色と書体
+## Colors and typeface
 
-- 色とクラス：md-rendererのビルドが、Tailwind CSS v4とplain-uiの `tokens.css` から作り、`render.mjs` に埋め込む。使う部品と、md-rendererのplain-uiのテーマに出てくるクラスだけを含む
-- 書体：plain-uiはNoto Sans JPをnpmのパッケージで読み込むが、1ファイルのHTMLでは書体のファイルを置けないので、Google Fontsから読み込む
+- Colors and classes: the md-renderer build makes them from Tailwind CSS v4 and plain-ui's `tokens.css` and embeds them in `render.mjs`. Only the classes that appear in the components used and in md-renderer's plain-ui theme are included
+- Typeface: plain-ui loads Noto Sans JP from an npm package, but a single HTML file cannot hold font files, so it is loaded from Google Fonts
 
-## 変換を変えるとき
+## Changing the conversion
 
-plain-uiの版上げ、部品や記法の追加は、md-rendererで行い、テストもmd-rendererに足す。できた `render.mjs` を、このリポジトリに書き出してコミットする。記法を足したら、この対応表も直す。
+Do plain-ui version upgrades and additions of components or notation in md-renderer, and add the tests to md-renderer too. Export the resulting `render.mjs` to this repository and commit it. When you add notation, also fix this mapping table.
 
 ```bash
 # md-renderer で

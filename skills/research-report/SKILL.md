@@ -5,92 +5,94 @@ description: あるテーマや問いについて、ウェブや資料を調べ�
 
 # research-report
 
-問いを1つ決めて調べ、読む人が判断に使える量だけを、出典つきでまとめる。レポートの価値は、調べた量ではなく、結論とその根拠をすぐに確かめられることにある。
+Settle on one question, investigate it, and summarize with sources only as much as the reader can use to make a judgment. The value of a report is not how much was researched but that the conclusion and its grounds can be checked right away.
 
-AIが書くのはMarkdownの原稿までにする。HTMLは `scripts/render.mjs` が、plain-ui（https://github.com/knk1313/plain-ui）のReactの部品で組む。デザインの決まりや部品の作り方をレポートのたびに読みに行くと、トークンを使い、見た目も毎回ぶれるためである。
+Write the report and the final reply in Japanese.
 
-## 全体の流れ
+The AI writes only as far as the Markdown manuscript. `scripts/render.mjs` builds the HTML from the React components of plain-ui (https://github.com/knk1313/plain-ui). Reading the design rules and how to build components anew for every report would use tokens and make the appearance vary each time.
 
-1. 問いと読む人を決める
-2. 調べて、調査メモを作る
-3. 調査メモだけを材料に、原稿（Markdown）を書く
-4. 原稿を点検する（スクリプト）
-5. 日本語を校正する（docs-rulesがあれば、上限つき）
-6. HTMLにして公開する（スクリプト）
+## Overall flow
 
-作業用のファイルは、作業用の場所（スクラッチパッドがあればその中）に `research-<短い名前>/` を作ってまとめる。保存した出典の本文は、その下の `sources/` に置く。
+1. Decide the question and the reader
+2. Investigate and make research notes
+3. Write the manuscript (Markdown) using only the research notes as material
+4. Check the manuscript (script)
+5. Proofread the Japanese (if docs-rules is available, with a cap)
+6. Turn it into HTML and publish (script)
 
-## 1. 問いと読む人を決める
+Keep working files together: create `research-<短い名前>/` (<短い名前> = a short name) in the working location (inside the scratchpad if there is one). Put the saved source texts in `sources/` under it.
 
-依頼の言葉をそのまま調べ始めない。先に次の3つを一文ずつ決め、`<作業フォルダー>/notes.md` の先頭に書く。
+## 1. Decide the question and the reader
 
-- 問い：レポートの結論で答える問い。「〇〇について」ではなく「〇〇は△△か」「〇〇のうち、どれが□□に向くか」の形にする
-- 読む人と使い道：誰が、何を決めるために読むか。依頼の言葉から仮説を立てる（例：「先行研究を洗い出して」は、自分の研究の位置づけを決めるため）
-- 範囲：期間、地域、対象。範囲の外は調べない
+Do not start researching the wording of the request as is. First decide the following three in one sentence each, and write them at the top of `<作業フォルダー>/notes.md` (<作業フォルダー> = the working folder).
 
-仮説に自信がないときだけ、利用者に一行で確かめる。確かめられない状況では、仮説をレポートの冒頭のリード文に書いて進める。
+- Question (問い): the question the report's conclusion answers. Not 「〇〇について」 but the form 「〇〇は△△か」 or 「〇〇のうち、どれが□□に向くか」
+- Reader and use (読む人と使い道): who reads it to decide what. Form a hypothesis from the wording of the request (for example, 「先行研究を洗い出して」 is for deciding how to position one's own research)
+- Scope (範囲): period, region, subject. Do not research outside the scope
 
-## 2. 調べる
+Only when you are not confident in the hypothesis, confirm it with the user in one line. When you cannot confirm, write the hypothesis in the lead sentence at the top of the report and proceed.
 
-先に、集め方を決める。
+## 2. Investigate
 
-- 順に調べる：1つの問いを順に調べれば、下の上限に収まる見込みのとき。多くの問いはこちらにする
-- 計画して並列で集める：問いが重ならない3つ以上の観点に分かれ、順に調べると上限に収まらない見込みのとき。担当（サブエージェント）を3〜5本、並列に立てる。計画の立て方、依頼文、出典の番号の振り方は `references/parallel.md` にある。担当を立てる道具がない環境では、順に調べる
+First, decide how to collect.
 
-どちらの集め方でも、調査メモ（`notes.md`）と出典の本文（`sources/`）は同じ形にする。手順3からは同じである。
+- Investigate in order: when investigating one question in order is expected to fit within the limits below. Use this for most questions
+- Plan and collect in parallel: when the question splits into three or more non-overlapping viewpoints and investigating in order is not expected to fit within the limits. Start 3 to 5 workers (担当, subagents) in parallel. How to plan, the request text, and how to assign source numbers are in `references/parallel.md`. In an environment with no tool for starting workers, investigate in order
 
-調べ方と、調査メモの書き方は `references/research.md` にある。要点だけ書く。
+With either way of collecting, give the research notes (`notes.md`) and the source texts (`sources/`) the same form. From step 3 on they are the same.
 
-- 一次情報（公的機関、当事者、論文、公式の資料）を先に探し、まとめ記事は一次情報への道案内に使う
-- 読んだページごとに、題、URL、発行者、日付、要点、原文の抜き出しを調査メモに書く。原文を引くページは、本文を `sources/<番号>.txt` に保存する
-- 順に調べるときの既定の上限は、検索15回、読むページ20件。上限に達したら、足りない点を「分かっていないこと」に回す。利用者が「しっかり」「網羅的に」と頼んだときだけ広げる。並列で集めるときの上限は `references/parallel.md` に従う
+How to investigate and how to write the research notes are in `references/research.md`. Only the key points are written here.
 
-## 3. 原稿を書く
+- Look for primary information (public institutions, the parties involved, papers, official material) first, and use summary articles as guides to primary information
+- For each page read, write the title, URL, publisher, date, key points, and excerpts of the original text in the research notes. For pages whose original text you quote, save the body to `sources/<番号>.txt` (<番号> = number)
+- The default limits when investigating in order are 15 searches and 20 pages read. When a limit is reached, move the missing points to 「分かっていないこと」. Widen only when the user asked for 「しっかり」「網羅的に」. The limits when collecting in parallel follow `references/parallel.md`
 
-`references/report-template.md` の型で、`<作業フォルダー>/report.md` に書く。
+## 3. Write the manuscript
 
-- 結論を最初の節に書く。結論は3項目まで。読む人がこの節だけで判断できるようにする
-- 事実を述べる文には、文末に出典の番号を `〔1〕`、`〔1、3〕` の形で付ける。番号は `## 出典` の一覧の順番である
-- 情報を減らす。結論を支えない事実は、正しくても書かない。本文（出典の一覧を除く）は4000字を目安にする
-- 比べるものは表に、手順や内訳は箇条書きにする。同じことを文と表で二度書かない
-- 出典が言っていること（「市は〜としている」）と、確かめられた事実（「表では〜」）を書き分ける。推測を書くときは「推測：」と書き、根拠を添える
+Write `<作業フォルダー>/report.md` in the format of `references/report-template.md`.
 
-書ける記法と、それぞれがplain-uiのどの部品になるかは `references/components.md` にある。対応表にない記法（HTMLのタグ、脚注など）は使わない。
+- Write the conclusion in the first section. Up to 3 items in the conclusion. The reader must be able to judge from this section alone
+- At the end of each sentence stating a fact, attach the source number in the form `〔1〕` or `〔1、3〕`. The numbers follow the order of the `## 出典` list
+- Reduce information. Do not write facts that do not support the conclusion, even if correct. Aim for 4000 characters for the body (excluding the source list)
+- Put comparisons in tables, and procedures and breakdowns in bullet lists. Do not write the same thing twice, in prose and in a table
+- Distinguish what a source says (「市は〜としている」) from confirmed facts (「表では〜」). When writing a guess, write 「推測：」 and attach the grounds
 
-## 4. 原稿を点検する
+The notation you can use, and which plain-ui component each becomes, are in `references/components.md`. Do not use notation that is not in the mapping table (HTML tags, footnotes, and so on).
+
+## 4. Check the manuscript
 
 ```bash
 python3 <スキルのディレクトリ>/scripts/check_report.py <作業フォルダー>/report.md --texts <作業フォルダー>/sources
 ```
 
-`<スキルのディレクトリ>` は、このSKILL.mdがあるディレクトリの絶対パスである。節がそろっているか、`〔3〕` が出典の一覧にあるか、`原文："..."` が保存した本文に見つかるか、本文の長さを調べる。誤りがあれば終了コード1になるので、原稿を直して通るまで流す。注意は、内容を見て直すかどうかを決める。
+`<スキルのディレクトリ>` (the skill directory) is the absolute path of the directory containing this SKILL.md. The script checks that the sections are all there, that `〔3〕` is in the source list, that `原文："..."` is found in the saved text, and the body length. It exits with code 1 on errors, so fix the manuscript and rerun until it passes. For warnings, look at the content and decide whether to fix.
 
-数値は、スクリプトでは照合できない。原稿の数値を一つずつ、調査メモと出典の本文に見比べる。
+The script cannot verify numbers. Compare the numbers in the manuscript one by one against the research notes and the source texts.
 
-## 5. 日本語を校正する
+## 5. Proofread the Japanese
 
-docs-rulesスキル（https://github.com/knk1313/docs-rules）が入っていれば、その機械の採点（`evaluators/score.mjs`）を1回だけ実行し、出た違反を最大30件まで、1回だけ直す。AIによる評価は、利用者が「しっかり校正して」と頼んだときだけ行う。docs-rulesが入っていなければ、校正を飛ばし、最後の報告にそう書く。
+If the docs-rules skill (https://github.com/knk1313/docs-rules) is installed, run its mechanical scoring (`evaluators/score.mjs`) only once, and fix the reported violations, up to 30, only once. Do AI evaluation only when the user asked for 「しっかり校正して」. If docs-rules is not installed, skip proofreading and write that in the final report.
 
-校正では、事実、数値、出典の番号、`原文："..."` の中身を変えない。校正の後に、4の点検をもう一度流す。
+In proofreading, do not change facts, numbers, source numbers, or the contents of `原文："..."`. After proofreading, run the check in step 4 once more.
 
-## 6. HTMLにして公開する
+## 6. Turn it into HTML and publish
 
 ```bash
 node <スキルのディレクトリ>/scripts/render.mjs <作業フォルダー>/report.md <作業フォルダー>/report.html
 ```
 
-Node.js 18以上で動く。npmのパッケージを入れなくてよい（plain-uiとReactは、`render.mjs` に入っている）。外部のファイルなしの1ファイルのHTMLができ、plain-uiの色の変数（ライトとダーク）と、部品が使うクラスのCSSが入っている。
+Runs on Node.js 18 or later. No npm packages need to be installed (plain-ui and React are inside `render.mjs`). It produces a single HTML file with no external files, containing plain-ui's color variables (light and dark) and the CSS of the classes the components use.
 
-Node.jsがなくて動かせないときは、HTMLを手で書かずに、その旨と `report.md` のパスを最後の報告に書く。
+If Node.js is missing and it cannot run, do not write HTML by hand; write that fact and the path of `report.md` in the final report.
 
-- Artifactツールがある環境：`report.html` をArtifactとして公開し、リンクを示す。`icon` は `search` にする
-- それ以外：HTMLのファイルのパスを示す
+- Environment with the Artifact tool: publish `report.html` as an Artifact and show the link. Set `icon` to `search`
+- Otherwise: show the path of the HTML file
 
-HTMLを手で直さない。直したいところは `report.md` を直して作り直す。見た目を変えたいときは、レポートではなく、`render.mjs` のもとのmd-renderer（またはplain-ui）を直す。
+Do not edit the HTML by hand. To change something, edit `report.md` and rebuild. To change the appearance, fix not the report but md-renderer, the origin of `render.mjs` (or plain-ui).
 
-## 最後の報告
+## Final report
 
-チャットには、レポートの中身を繰り返さず、次だけを短く書く。
+In chat, do not repeat the contents of the report; write only the following, briefly.
 
 ```text
 レポート：<ArtifactのリンクかHTMLのパス>
@@ -101,4 +103,4 @@ HTMLを手で直さない。直したいところは `report.md` を直して作
 校正：機械の採点で違反12件 → 書き直し1回（AIによる評価は行っていない）
 ```
 
-調べきれなかったこと（ページが読めなかった、上限で打ち切ったなど）があれば、ここに書く。
+If there is something you could not fully investigate (a page could not be read, cut off at a limit, and so on), write it here.
