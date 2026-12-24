@@ -65,6 +65,53 @@ class CheckReportTest(unittest.TestCase):
         self.assertIn("見つからない：市は\"重点\"を置く", r.stdout)
         self.assertIn("見つからない：全く無い文", r.stdout)
 
+    BODY = "# 題\n\n{lead}\n\n## 結論\n\n- a〔1〕\n\n{body}\n\n## 分かっていないこと\n\nない\n\n## 出典\n\n1. [x](https://example.com/)\n"
+
+    def check_quote(self, quote: str) -> subprocess.CompletedProcess:
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "1.txt").write_text("市は「重点」を置くと述べた。運転手は足りない。", encoding="utf-8")
+            return self.check_text(self.BODY.format(lead="", body=quote), "--texts", d)
+
+    def test_every_written_quote_is_checked(self):
+        # 照合していない引用を、件数にも入れずに成功で終わらせない
+        for quote in ('> 原文："運転手は\n> 余っている"', "> 原文：「市は「重点」を置かない」", "> 原文：『運転手は余っている』"):
+            with self.subTest(quote):
+                r = self.check_quote(quote)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("原文の引用 1件（不一致 1件）", r.stdout)
+        for quote in ('> 原文："運転手は\n> 足りない"\n>\n> 続きの段落', "> 原文：「市は「重点」を置く」と述べた", "> 原文：『運転手は足りない』"):
+            with self.subTest(quote):
+                r = self.check_quote(quote)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertIn("原文の引用 1件（不一致 0件）", r.stdout)
+
+    def test_quote_without_marks_is_an_error(self):
+        for quote in ("> 原文：運転手は足りない", '> 原文："運転手は足りない'):
+            with self.subTest(quote):
+                r = self.check_quote(quote)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("照合できない", r.stdout)
+        self.assertIn("原文の引用 0件", self.check_quote("訳語に原語を添えた（原文：coverage）。").stdout)
+
+    def test_source_number_in_lead_is_checked(self):
+        r = self.check_text(self.BODY.format(lead="リード文〔9〕。", body=""))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("〔9〕が、出典の一覧にない", r.stdout)
+
+    def test_source_number_that_html_cannot_link_is_an_error(self):
+        for cite in ("〔1〜3〕", "〔1-3〕", "〔１〕", "〔1・2〕"):
+            with self.subTest(cite):
+                r = self.check_text(self.BODY.format(lead="", body=f"b{cite}"))
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(f"{cite}は、出典の番号として読まれない", r.stdout)
+        # 根拠の場所は、出典の番号ではない
+        r = self.check_text(self.BODY.format(lead="", body="b〔p.5 §3.2〕と〔2024年〕と〔3章〕"))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_hash_line_in_code_block_is_not_a_heading(self):
+        r = self.check_text(self.BODY.format(lead="", body="```bash\n# 依存を入れる\nnpm ci\n```"))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_length_warning(self):
         r = self.check_text("# 題\n\n## 結論\n\n- a〔1〕\n\n## 分かっていないこと\n\nない\n\n## 出典\n\n1. [x](https://example.com/)\n", "--max-chars", "1")
         self.assertEqual(r.returncode, 0)

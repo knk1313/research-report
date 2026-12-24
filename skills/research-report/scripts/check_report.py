@@ -8,9 +8,10 @@
 - 誤り（終了コード1）
   - `# ` の見出しが1つでない
   - `## 結論` か `## 出典` がない
-  - 本文の `〔3〕` が、出典の一覧にない番号を指している
+  - 本文かリード文の `〔3〕` が、出典の一覧にない番号を指している
+  - `〔1〜3〕` のように、出典の番号として読まれない書き方をしている（HTMLでリンクにならない）
   - 中身のない節、消し忘れた案内のコメント（`<!--`）
-  - `--texts` を渡したとき、`原文："..."` の文が、どの出典の本文にも見つからない
+  - `--texts` を渡したとき、`原文："..."` の文が、どの出典の本文にも見つからないか、引用符がなくて照合できない
 - 注意（終了コード0のまま、表示だけ）
   - 本文で一度も使っていない出典、URL のない出典
   - 本文（出典の一覧を除く）の文字数が `--max-chars` を超えている
@@ -26,6 +27,13 @@ from pathlib import Path
 
 REQUIRED = ("結論", "出典")
 RECOMMENDED = ("分かっていないこと",)
+# 出典の番号の書き方。HTMLへの変換（render.mjs）と同じく、半角の数字を「、」か「,」で区切ったものだけを番号と読む
+CITE = re.compile(r"〔([0-9]+(?:\s*[、,]\s*[0-9]+)*)〕")
+CITE_LIKE = re.compile(r"〔\s*[0-9０-９]+(?:[\s、,，・/／〜～~–—-]+[0-9０-９]+)*\s*〕")
+QUOTE_LABEL = re.compile(r"原文[：:]\s*")
+QUOTE_PAIRS = {'"': '"', "“": "”", "「": "」", "『": "』"}
+# 引用の続きの行とみなさない行。空行、見出し、表、箇条書きの次の項目
+QUOTE_BREAK = re.compile(r"^[\s>]*(?:$|[#|]|[-*+]\s|\d+[.)]\s)")
 
 
 def norm(text: str) -> str:
@@ -36,27 +44,65 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", "", text).lower()
 
 
+def find_quotes(lines: list[str]) -> list[tuple[int, str | None]]:
+    """`原文：` の引用を (行番号, 引用した文) で返す。引用した文を取り出せないときは None にする。"""
+    found: list[tuple[int, str | None]] = []
+    for i, line in enumerate(lines):
+        labels = list(QUOTE_LABEL.finditer(line))
+        for k, label in enumerate(labels):
+            last = k + 1 == len(labels)
+            block = [line[label.end() : None if last else labels[k + 1].start()]]
+            if last:
+                # 引用が続きの行にまたがることがある
+                for following in lines[i + 1 :]:
+                    if QUOTE_BREAK.match(following) or QUOTE_LABEL.search(following):
+                        break
+                    block.append(re.sub(r"^[\s>]+", "", following))
+            text = "\n".join(block).lstrip()
+            opener, closer = text[:1], QUOTE_PAIRS.get(text[:1])
+            end, depth = None, 0
+            for j, c in enumerate(text if closer else ""):
+                # 開きに対応する閉じの記号で切る（「…」の中の "…" や「…」で途中で切らない）
+                if c == closer and j > 0:
+                    depth -= 1
+                elif c == opener:
+                    depth += 1
+                if depth == 0:
+                    end = j
+                    break
+            if end:
+                found.append((i + 1, text[1:end]))
+            elif closer or not line[: label.start()].strip(" >-*"):
+                # 行の頭の「原文：」は引用の書き方なので、引用符がなければ知らせる。文の途中の「原文：」は、ふつうの語とみなす
+                found.append((i + 1, None))
+    return found
+
+
 def check(md: str, texts: list[str] | None, max_chars: int) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
     warnings: list[str] = []
     lines = md.splitlines()
 
-    h1 = [i for i, l in enumerate(lines, 1) if re.match(r"^#\s+\S", l)]
-    if len(h1) != 1:
-        errors.append(f"`# ` の見出しは1つにする（いま {len(h1)}個）")
-
+    h1 = 0
+    preamble: list[str] = []
     sections: list[tuple[str, int, list[str]]] = []
     in_code = False
     for i, l in enumerate(lines, 1):
         if l.strip().startswith("```"):
             in_code = not in_code
+        if re.match(r"^#\s+\S", l) and not in_code:
+            h1 += 1
         m = re.match(r"^##\s+(.*)$", l)
         if m and not in_code:
             sections.append((m.group(1).strip(), i, []))
         elif sections:
             sections[-1][2].append(l)
+        else:
+            preamble.append(l)
         if "<!--" in l and not in_code:
             errors.append(f"L{i}: 案内のコメント（<!-- -->）が残っている")
+    if h1 != 1:
+        errors.append(f"`# ` の見出しは1つにする（いま {h1}個）")
 
     names = [s[0] for s in sections]
     for req in REQUIRED:
@@ -91,9 +137,13 @@ def check(md: str, texts: list[str] | None, max_chars: int) -> tuple[list[str], 
         if name != "出典":
             body_lines += body
     body_text = "\n".join(body_lines)
+    cited_text = "\n".join([*preamble, body_text])
     used: set[int] = set()
-    for m in re.finditer(r"〔(\d+(?:\s*[、,]\s*\d+)*)〕", body_text):
-        for num in re.split(r"\s*[、,]\s*", m.group(1)):
+    for m in CITE_LIKE.finditer(cited_text):
+        if not CITE.fullmatch(m.group(0)):
+            errors.append(f"本文の{m.group(0)}は、出典の番号として読まれない。〔1、2、3〕のように、半角の番号を「、」で区切る")
+            continue
+        for num in re.split(r"\s*[、,]\s*", m.group(0)[1:-1]):
             used.add(int(num))
     for num in sorted(used - set(sources)):
         errors.append(f"本文の〔{num}〕が、出典の一覧にない")
@@ -104,16 +154,17 @@ def check(md: str, texts: list[str] | None, max_chars: int) -> tuple[list[str], 
     if chars > max_chars:
         warnings.append(f"本文が {chars}字ある（目安 {max_chars}字まで）。結論に効かない段落を削る")
 
-    # 開きの記号に対応する閉じの記号で切り（「…」の中の "…" で途中で切らない）、1行の引用をすべて見る
-    quote_re = re.compile(r"原文[：:]\s*(?:\"(.+?)\"|“(.+?)”|「(.+?)」)")
-    quotes = [(i, m.group(m.lastindex)) for i, l in enumerate(lines, 1) for m in quote_re.finditer(l)]
+    quotes = find_quotes(lines)
     unmatched = 0
     if texts is not None:
         corpus = [norm(t) for t in texts]
         for i, q in quotes:
-            if not any(norm(q) in c for c in corpus):
+            if q is None:
                 unmatched += 1
-                errors.append(f"L{i}: 原文の引用が、出典の本文に見つからない：{q[:40]}")
+                errors.append(f"L{i}: 原文の引用符がないか、閉じていないため、照合できない。原文を \"...\" で囲む")
+            elif not any(norm(q) in c for c in corpus):
+                unmatched += 1
+                errors.append(f"L{i}: 原文の引用が、出典の本文に見つからない：{' '.join(q.split())[:40]}")
 
     stats = {"sections": len(sections), "sources": len(sources), "chars": chars, "quotes": len(quotes), "unmatched": unmatched}
     return errors, warnings, stats

@@ -65,7 +65,7 @@ The notation you can use, and which plain-ui component each becomes, are in `ref
 python3 <スキルのディレクトリ>/scripts/check_report.py <作業フォルダー>/report.md --texts <作業フォルダー>/sources
 ```
 
-`<スキルのディレクトリ>` (the skill directory) is the absolute path of the directory containing this SKILL.md. The script checks that the sections are all there, that `〔3〕` is in the source list, that `原文："..."` is found in the saved text, and the body length. It exits with code 1 on errors, so fix the manuscript and rerun until it passes. For warnings, look at the content and decide whether to fix.
+`<スキルのディレクトリ>` (the skill directory) is the absolute path of the directory containing this SKILL.md. The script checks that the sections are all there, that `〔3〕` is in the source list, that source numbers are written in a form the HTML can link, that `原文："..."` is found in the saved text, and the body length. It exits with code 1 on errors, so fix the manuscript and rerun until it passes. For warnings, look at the content and decide whether to fix.
 
 The script cannot verify numbers. Compare the numbers in the manuscript one by one against the research notes and the source texts.
 
