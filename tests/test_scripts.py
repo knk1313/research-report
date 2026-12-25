@@ -93,6 +93,36 @@ class CheckReportTest(unittest.TestCase):
                 self.assertIn("照合できない", r.stdout)
         self.assertIn("原文の引用 0件", self.check_quote("訳語に原語を添えた（原文：coverage）。").stdout)
 
+    def test_quote_marks_inside_a_quote_do_not_end_it(self):
+        # 引用の中の "…" で切ると、残りを照合しないまま「一致」になる
+        source = '市は"重点"を置くと述べた。We call this "attention" (or "focus") and report good results.'
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "1.txt").write_text(source, encoding="utf-8")
+            for quote in (
+                '> 原文："市は"重点"を置かないと述べた"',
+                '> 原文："市は"重点"を置かない"と述べた〔1〕',
+                '> 原文：""重点"を置かない"',
+                '> 原文："We call this "attention" and nothing else matters"',
+                '> 原文："We call this "attention" (or "focus") and\n> nothing else matters" と述べた',
+                '> **原文**："どこにもない文"',
+            ):
+                with self.subTest(quote):
+                    r = self.check_text(self.BODY.format(lead="", body=quote), "--texts", d)
+                    self.assertEqual(r.returncode, 1, r.stdout)
+                    self.assertIn("原文の引用 1件（不一致 1件）", r.stdout)
+            for quote in (
+                '> 原文："市は"重点"を置くと述べた"',
+                '> 原文：""重点"を置くと述べた"〔1〕',
+                '> 原文："We call this "attention" (or "focus") and\n> report good results." と述べた',
+                '> 原文："市は"と始まる。',
+                '> 原文："市は"（訳："shi wa"）',
+                '> **原文**："市は"',
+            ):
+                with self.subTest(quote):
+                    r = self.check_text(self.BODY.format(lead="", body=quote), "--texts", d)
+                    self.assertEqual(r.returncode, 0, r.stdout)
+                    self.assertIn("原文の引用 1件（不一致 0件）", r.stdout)
+
     def test_source_number_in_lead_is_checked(self):
         r = self.check_text(self.BODY.format(lead="リード文〔9〕。", body=""))
         self.assertEqual(r.returncode, 1)
