@@ -14,6 +14,8 @@ if [ $# -ne 1 ]; then
 fi
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# 出力先のフォルダーがないまま cd が失敗すると、書き出し先が / の直下になるため、先に作る
+mkdir -p "$(dirname "$1")"
 out="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 rm -f "$out"
 
@@ -21,9 +23,11 @@ rm -f "$out"
 (cd "$root/skills" && zip -qr -X "$out" research-report -x '*/__pycache__/*' '*.pyc' '*/.DS_Store')
 unzip -l "$out"
 
-# スキルを動かすのに要るファイルが入っているか
+# スキルを動かすのに要るファイルが入っているか。
+# unzip の出力を grep -q にパイプで渡すと、grep が先に終わったときに unzip が失敗し、pipefail で「ない」と誤るため、一覧を先に取る
+names="$(unzip -Z1 "$out")"
 for f in SKILL.md scripts/render.mjs scripts/check_report.py; do
-  if ! unzip -l "$out" | grep -q " research-report/$f\$"; then
+  if ! grep -qxF "research-report/$f" <<< "$names"; then
     echo "zipに research-report/$f がない" >&2
     exit 1
   fi
