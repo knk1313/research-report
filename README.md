@@ -67,11 +67,11 @@ node skills/research-report/scripts/render.mjs report.md report.html
 
 ## plain-uiとの同期
 
-`render.mjs`は、[md-renderer](https://github.com/knk1313/md-renderer)のコードを、plain-uiとReactごと1ファイルにまとめたものです。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくて済みます。変換やplain-uiの版を変えるときは、md-rendererで直し、このリポジトリに書き出します。
+`render.mjs`は、[md-renderer](https://github.com/knk1313/md-renderer)のコードを、plain-uiとReactごと1ファイルにまとめたものです。スキルを使うときはNode.jsで動かすだけで、npmのパッケージを入れなくて済みます。plain-uiの版は、md-rendererのGitHub Actionsが毎日、最新に上げます。変換を変えるときはmd-rendererで直します。どちらも、このリポジトリに書き出すまで`render.mjs`には入りません。
 
 ```bash
-# md-renderer で
-npm install @knk1313/plain-ui@<版> --save-exact
+# md-renderer の main で
+npm ci
 node build.mjs --out ../research-report/skills/research-report/scripts
 ```
 
