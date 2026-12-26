@@ -30,7 +30,7 @@ RECOMMENDED = ("分かっていないこと",)
 # 出典の番号の書き方。HTMLへの変換（render.mjs）と同じく、半角の数字を「、」か「,」で区切ったものだけを番号と読む
 CITE = re.compile(r"〔([0-9]+(?:\s*[、,]\s*[0-9]+)*)〕")
 CITE_LIKE = re.compile(r"〔\s*[0-9０-９]+(?:[\s、,，・/／〜～~–—-]+[0-9０-９]+)*\s*〕")
-QUOTE_LABEL = re.compile(r"原文[：:]\s*")
+QUOTE_LABEL = re.compile(r"原文(?:\*\*)?[：:](?:\*\*)?\s*")
 QUOTE_PAIRS = {'"': '"', "“": "”", "「": "」", "『": "』"}
 # 引用の続きの行とみなさない行。空行、見出し、表、箇条書きの次の項目
 QUOTE_BREAK = re.compile(r"^[\s>]*(?:$|[#|]|[-*+]\s|\d+[.)]\s)")
@@ -42,6 +42,30 @@ def norm(text: str) -> str:
     text = text.replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'")
     text = re.sub(r"-\s*\n\s*", "", text)  # 行末のハイフンで切れた語をつなぐ
     return re.sub(r"\s+", "", text).lower()
+
+
+def closing(text: str) -> int | None:
+    """text の先頭にある開きの引用符と組になる、閉じの引用符の位置を返す。なければ None。"""
+    opener, closer = text[:1], QUOTE_PAIRS.get(text[:1])
+    if not closer:
+        return None
+    end, depth = None, 0
+    for i, c in enumerate(text):
+        if opener == closer:
+            if c == opener:
+                # 前が空白か開きの括弧で、後ろに文字が続くものを開き、ほかを閉じとみなす
+                opens = (i == 0 or text[i - 1].isspace() or text[i - 1] in "([") and not text[i + 1 : i + 2].isspace()
+                depth += 1 if opens else -1
+        else:
+            # 「…」の中の "…" や「…」で途中で切らない
+            depth += (c == opener) - (c == closer)
+        if depth == 0:
+            end = i
+            break
+    if end is not None and opener == closer and text[end + 1 : end + 2].isalnum():
+        # 「"市は"重点"を置く"」のように空白で区切らない文では、開きと閉じを見分けられない。引用の途中とみなし、最後の引用符までを取る
+        end = text.rfind(closer)
+    return end
 
 
 def find_quotes(lines: list[str]) -> list[tuple[int, str | None]]:
@@ -59,20 +83,10 @@ def find_quotes(lines: list[str]) -> list[tuple[int, str | None]]:
                         break
                     block.append(re.sub(r"^[\s>]+", "", following))
             text = "\n".join(block).lstrip()
-            opener, closer = text[:1], QUOTE_PAIRS.get(text[:1])
-            end, depth = None, 0
-            for j, c in enumerate(text if closer else ""):
-                # 開きに対応する閉じの記号で切る（「…」の中の "…" や「…」で途中で切らない）
-                if c == closer and j > 0:
-                    depth -= 1
-                elif c == opener:
-                    depth += 1
-                if depth == 0:
-                    end = j
-                    break
+            end = closing(text)
             if end:
                 found.append((i + 1, text[1:end]))
-            elif closer or not line[: label.start()].strip(" >-*"):
+            elif text[:1] in QUOTE_PAIRS or not line[: label.start()].strip(" >-*"):
                 # 行の頭の「原文：」は引用の書き方なので、引用符がなければ知らせる。文の途中の「原文：」は、ふつうの語とみなす
                 found.append((i + 1, None))
     return found
