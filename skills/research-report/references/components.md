@@ -13,7 +13,7 @@
 | `## 見出し` | Section heading (`text-xl font-semibold`). Within a section `space-y-4`, between sections `space-y-8` | `docs/typography.md`, `docs/spacing/placement.md` |
 | `### ` `#### ` | Subheadings (`text-lg font-medium`, `text-base font-medium`) | `docs/typography.md` |
 | Paragraph | Reading text (`max-w-prose text-base leading-relaxed`) | `docs/typography.md` |
-| `- ` `1. ` | Bullet list (up to 2 levels) | `docs/typography.md` |
+| `- ` `1. ` | Bullet list (up to 2 levels). A code block indented under an item stays inside that item | `docs/typography.md` |
 | Table | Table. Columns where every row is numeric are right-aligned with tabular figures. An overflowing table scrolls horizontally | `Table`, `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell`, `TableCell` |
 | `[文字](URL)`, bare URL | TextLink. External sites are `external` (with a mark for opening in a new tab) | `TextLink` |
 | `〔1〕` `〔1、3〕` | TextLink to the source list | `TextLink` |
@@ -38,11 +38,11 @@
 
 ## Changing the conversion
 
-Do plain-ui version upgrades and additions of components or notation in md-renderer, and add the tests to md-renderer too. Export the resulting `render.mjs` to this repository and commit it. When you add notation, also fix this mapping table.
+Add components or notation in md-renderer, and add the tests to md-renderer too. md-renderer's GitHub Actions raises the plain-ui version every day, so do not pin it by hand. Export the resulting `render.mjs` to this repository and commit it. When you add notation, also fix this mapping table.
 
 ```bash
-# md-renderer で
-npm install @knk1313/plain-ui@<版> --save-exact   # 版を上げるとき
+# md-renderer の main で
+npm ci
 npm run build && npm test
 node build.mjs --out ../research-report/skills/research-report/scripts
 ```
