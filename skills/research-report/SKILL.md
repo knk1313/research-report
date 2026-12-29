@@ -73,6 +73,8 @@ The script cannot verify numbers. Compare the numbers in the manuscript one by o
 
 If the docs-rules skill (https://github.com/knk1313/docs-rules) is installed, run its mechanical scoring (`evaluators/score.mjs`) only once, and fix the reported violations, up to 30, only once. Do AI evaluation only when the user asked for 「しっかり校正して」. If docs-rules is not installed, skip proofreading and write that in the final report.
 
+Do not fix the finding on 「—」 (NOT-038) in the `## 出典` list, and do not count it toward the 30. It appears once per source, but the 「—」 is part of the report format: with 「、」 instead, the HTML shows 「、<発行者>」 under each title.
+
 In proofreading, do not change facts, numbers, source numbers, or the contents of `原文："..."`. After proofreading, run the check in step 4 once more.
 
 ## 6. Turn it into HTML and publish
